@@ -27,7 +27,9 @@ export async function POST(request: NextRequest) {
         p.age,
         b.business_name,
         b.team_name,
+        b.work_email,
         b.website,
+        b.portfolio_link,
         b.team_size,
         b.cac_reg_id
       FROM public.upload_user u
@@ -61,7 +63,9 @@ export async function POST(request: NextRequest) {
         ? {
             businessName: user.business_name,
             teamName: user.team_name,
+            workEmail: user.work_email,
             website: user.website,
+            portfolioLink: user.portfolio_link,
             teamSize: user.team_size,
             cacRegId: user.cac_reg_id,
           }

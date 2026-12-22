@@ -16,6 +16,15 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Signup API
+
+Both signup endpoints create the account and its profile, then return a session cookie.
+
+- `POST /api/auth/signup` accepts `fullName`, `age`, `email`, `password`, and `confirmPassword`.
+- `POST /api/auth/business/signup` accepts `businessName`, `teamName`, `workEmail`, `teamSize`, `password`, and `confirmPassword`. `website`, `portfolioLink`, and `cacRegId` are optional.
+
+Passwords must be at least 8 characters and match their confirmation.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
