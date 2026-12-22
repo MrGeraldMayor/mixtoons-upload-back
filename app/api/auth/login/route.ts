@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
         u.email,
         u.password_hash,
         u.account_type,
-        p.full_name,
+        COALESCE(p.full_name, u.full_name) AS full_name,
         p.age,
         b.business_name,
         b.team_name,
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     `
 
     const user = rows[0]
-    if (!user) {
+    if (!user || typeof user.password_hash !== "string" || !user.password_hash) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
     }
 
