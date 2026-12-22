@@ -97,6 +97,7 @@ export async function GET(req: NextRequest) {
         UPDATE public.upload_user
         SET
           google_sub = COALESCE(google_sub, ${googleSub}),
+          email_verified = true,
           full_name = CASE
             WHEN ${name} <> '' AND (full_name IS NULL OR full_name = '') THEN ${name}
             ELSE full_name

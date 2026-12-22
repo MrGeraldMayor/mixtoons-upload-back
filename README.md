@@ -18,12 +18,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Signup API
 
-Both signup endpoints create the account and its profile, then return a session cookie.
+Both signup endpoints create the account and its profile, then send a 6-digit email verification code. The session cookie is issued only after the code is verified.
 
 - `POST /api/auth/signup` accepts `fullName`, `age`, `email`, `password`, and `confirmPassword`.
 - `POST /api/auth/business/signup` accepts `businessName`, `teamName`, `workEmail`, `teamSize`, `password`, and `confirmPassword`. `website`, `portfolioLink`, and `cacRegId` are optional.
+- `POST /api/auth/verify-email` accepts `email` and `code`.
+- `POST /api/auth/verification/resend` accepts `email` and sends a new code after the resend cooldown.
+- `GET /api/auth/me` returns the signed-in user's display name and account type.
 
 Passwords must be at least 8 characters and match their confirmation.
+Verification codes expire after 10 minutes and allow up to 5 attempts.
+
+Before deploying, apply `db/migrations/20261222_email_verification.sql` to the Neon database and configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in the backend environment. `RESEND_FROM_EMAIL` must use a sender/domain verified in Resend.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

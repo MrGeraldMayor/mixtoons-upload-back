@@ -23,6 +23,7 @@ export async function POST(request: NextRequest) {
         u.email,
         u.password_hash,
         u.account_type,
+        u.email_verified,
         COALESCE(p.full_name, u.full_name) AS full_name,
         p.age,
         b.business_name,
@@ -47,6 +48,13 @@ export async function POST(request: NextRequest) {
     const isValid = await bcrypt.compare(password, String(user.password_hash))
     if (!isValid) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
+    }
+
+    if (!user.email_verified) {
+      return NextResponse.json(
+        { error: "Verify your email before signing in" },
+        { status: 403 }
+      )
     }
 
     const accountType =

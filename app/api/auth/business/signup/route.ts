@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
-import { createSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth"
+import {
+  EmailDeliveryError,
+  sendVerificationCode,
+} from "@/lib/email-verification"
 import { sql } from "@/lib/db"
 
 type SignupRow = {
@@ -93,9 +96,10 @@ export async function POST(request: NextRequest) {
         INSERT INTO public.upload_user (
           email,
           password_hash,
-          account_type
+          account_type,
+          email_verified
         )
-        VALUES (${email}, ${passwordHash}, 'business')
+        VALUES (${email}, ${passwordHash}, 'business', false)
         RETURNING id, email
       ),
       inserted_profile AS (
@@ -147,12 +151,18 @@ export async function POST(request: NextRequest) {
       throw new Error("Business signup did not create a profile")
     }
 
-    const token = await createSessionToken({
-      sub: String(user.id),
-      email: user.email,
-      accountType: "business",
-    })
-    const response = NextResponse.json(
+    let emailSent = false
+    try {
+      const delivery = await sendVerificationCode(user.email)
+      emailSent = delivery.sent
+    } catch (error) {
+      if (!(error instanceof EmailDeliveryError)) {
+        throw error
+      }
+      console.error("Business signup verification email could not be sent:", error)
+    }
+
+    return NextResponse.json(
       {
         user: {
           id: user.id,
@@ -165,19 +175,11 @@ export async function POST(request: NextRequest) {
           portfolioLink: user.portfolio_link,
           cacRegId: user.cac_reg_id,
         },
+        verificationRequired: true,
+        emailSent,
       },
       { status: 201 }
     )
-
-    response.cookies.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    })
-
-    return response
   } catch (error) {
     if (isUniqueViolation(error)) {
       return NextResponse.json(
